@@ -68,10 +68,11 @@ export class ArtsFixedReveal {
    *  until the next init(), so no rebuild may re-arm the animation. */
   private frozen = false
 
-  constructor(options: IFixedRevealOptions = {}) {
-    this.wrapperSelector = options.wrapperSelector ?? DEFAULTS.wrapperSelector
-    this.footerSelector = options.footerSelector ?? DEFAULTS.footerSelector
-    this.reducedMotion = options.reducedMotion ?? DEFAULTS.reducedMotion
+  constructor(options: IFixedRevealOptions) {
+    // `?.`: a plain-JS host may still call it with no options at all.
+    this.wrapperSelector = options?.wrapperSelector ?? DEFAULTS.wrapperSelector
+    this.footerSelector = options?.footerSelector ?? ''
+    this.reducedMotion = options?.reducedMotion ?? DEFAULTS.reducedMotion
   }
 
   init(): void {
@@ -82,7 +83,10 @@ export class ArtsFixedReveal {
       return
     }
     const wrapper = document.querySelector<HTMLElement>(this.wrapperSelector)
-    const footer = document.querySelector<HTMLElement>(this.footerSelector)
+    // No footerSelector, nothing to wrap (querySelector('') would throw).
+    const footer = this.footerSelector
+      ? document.querySelector<HTMLElement>(this.footerSelector)
+      : null
 
     if (!wrapper || !footer) {
       return

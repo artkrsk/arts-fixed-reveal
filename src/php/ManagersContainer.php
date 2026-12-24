@@ -9,7 +9,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Arts\Base\Containers\ManagersContainer as BaseManagersContainer;
 
 /**
- * @property Managers\Extension $extension
  * @property Managers\Options $options
  * @property Managers\Frontend $frontend
  */

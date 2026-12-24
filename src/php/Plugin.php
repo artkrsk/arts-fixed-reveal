@@ -30,16 +30,13 @@ class Plugin extends BasePlugin {
 
 	protected function get_managers_classes(): array {
 		return array(
-			'extension' => Managers\Extension::class,
-			'options'   => Managers\Options::class,
-			'frontend'  => Managers\Frontend::class,
+			'options'  => Managers\Options::class,
+			'frontend' => Managers\Frontend::class,
 		);
 	}
 
 	protected function do_after_init_managers(): void {
 		add_filter( 'arts/elementor_extension/tabs/tabs', array( $this->managers->options, 'get_elementor_site_settings_tabs' ) );
-		add_filter( 'arts/elementor_extension/plugin/config', array( $this->managers->extension, 'filter_plugin_config' ) );
-		add_filter( 'arts/elementor_extension/plugin/strings', array( $this->managers->extension, 'get_strings' ) );
 	}
 
 	protected function add_actions(): void {

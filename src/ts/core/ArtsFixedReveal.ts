@@ -191,6 +191,10 @@ export class ArtsFixedReveal {
         // Already cancelled.
       }
       this.animation = null
+      // The caller takes over the scale alone, so the committed offset goes
+      // and the origin it stood in for comes back (see buildAnimation()).
+      this.wrapper?.style.removeProperty('translate')
+      this.wrapper?.style.setProperty('transform-origin', '50% 100%')
     }
 
     return scale
@@ -280,8 +284,6 @@ export class ArtsFixedReveal {
       return
     }
 
-    this.wrapper.style.transformOrigin = '50% 100%'
-
     const options = {
       timeline: new ViewTimelineCtor({ subject: this.runway }),
       rangeStart: 'entry 0%',
@@ -298,8 +300,17 @@ export class ArtsFixedReveal {
       easing: 'linear',
     }
 
+    // The wrapper shrinks onto its bottom edge through `translate`, never
+    // through `transform-origin: 50% 100%`. WebKit gives a layer its origin
+    // only once the main thread sees a transform on it, and the scroll-driven
+    // scale starts on the compositor before that: for about two frames the
+    // page scaled around its centre and jumped by `(1 - scale) * height / 2`.
+    // The default origin is that centre, so there is nothing left to be late.
     this.animation = this.wrapper.animate(
-      [{ scale: '1' }, { scale: String(scale) }],
+      [
+        { scale: '1', translate: '0 0%' },
+        { scale: String(scale), translate: `0 ${(1 - scale) * 50}%` },
+      ],
       options as unknown as KeyframeAnimationOptions,
     )
     this.animatedScale = scale
